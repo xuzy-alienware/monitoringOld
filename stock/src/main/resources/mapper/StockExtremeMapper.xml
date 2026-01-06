@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bluezence.stock.mapper.StockExtremeMapper">
+
+    <sql id="Base_Column_List">
+        `code`, `trade_day`, `type`, `price`
+    </sql>
+
+    <update id="insertExtreme" parameterType="com.bluezence.stock.entity.StockExtreme">
+        insert ignore into stock_extreme (`code`, `trade_day`, `type`, `price`)
+        values(#{code},  #{tradeDay}, #{type}, #{price})
+    </update>
+
+    <select id="queryRecentBottom" resultType="com.bluezence.stock.entity.StockExtreme">
+        select <include refid="Base_Column_List" /> from stock_extreme
+        where code = #{code}
+          and trade_day &lt;= #{tradeDay}
+          and type = 2
+        order by trade_day desc limit 1;
+    </select>
+
+    <select id="queryRecentExtremeLimit" resultType="com.bluezence.stock.entity.StockExtreme">
+        select <include refid="Base_Column_List" /> from stock_extreme
+        where code = #{code} and trade_day &lt; #{tradeDay}
+        order by trade_day desc limit #{limit};
+    </select>
+
+</mapper>

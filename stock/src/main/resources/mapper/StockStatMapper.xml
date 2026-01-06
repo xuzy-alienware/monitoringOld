@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bluezence.stock.mapper.StockStatMapper">
+    <resultMap id="statResult" type="java.util.HashMap">
+        <result column="trade_day" jdbcType="INTEGER" property="trade_day" />
+        <result column="code" jdbcType="VARCHAR" property="code" />
+        <result column="name" jdbcType="VARCHAR" property="name" />
+        <result column="price_close" jdbcType="VARCHAR" property="price_close" />
+        <result column="price_next" jdbcType="TINYINT" property="price_next" />
+        <result column="increase_percent" jdbcType="VARCHAR" property="increase_percent" />
+    </resultMap>
+    <sql id="Base_Column_List">
+        trade_day, code, name, price_close, price_next, increase_percent, stat_code
+    </sql>
+    
+    <select id="queryStatOne" resultMap="statResult">
+        select t1.code, info.name, r2.price_close close2, r1.price_close close1, r2.increase_percent
+        from
+        (select * from stock_technical where trade_day = ${day3}) t1,
+        (select * from stock_technical where trade_day = ${day2}) t2,
+        (select * from stock_technical where trade_day = ${day1}) t3,
+        stock_info info,
+        (select * from stock_kline_remind where trade_day = ${day3} and price_close &lt; 90) r1,
+        (select * from stock_kline_remind where trade_day = ${day4}) r2
+        where t1.code = t2.code
+        and t1.code = t3.code
+        and t1.macd > t2.macd
+        and t2.macd &lt;= t3.macd
+        and t1.code = info.code
+        and t1.code = r1.code
+        and t1.code = r2.code
+        and t1.macd  &lt; 0
+        and t2.macd &lt;  0
+        and t1.dea  >  0
+        and t1.dif >  0
+        and (t1.code like '00%' or t1.code like '60%')
+        and info.name not like '%ST%'
+        and info.name not like '%退%'
+        and t1.up_boll > r1.price_close
+    </select>
+
+    <insert id="insertStockStat">
+        insert into stock_stat
+        select ${day3}, t1.code, info.name, r2.price_close close2, r1.price_close close1, r2.increase_percent, 1 from
+        (select * from stock_technical where trade_day = ${day3}) t1,
+        (select * from stock_technical where trade_day = ${day2}) t2,
+        (select * from stock_technical where trade_day = ${day1}) t3,
+        stock_info info,
+        (select * from stock_kline_remind where trade_day = ${day3} and price_close &lt; 90) r1,
+        (select * from stock_kline_remind where trade_day = ${day4}) r2
+        where t1.code = t2.code
+        and t1.code = t3.code
+        and t1.macd > t2.macd
+        and t2.macd &lt;= t3.macd
+        and t1.code = info.code
+        and t1.code = r1.code
+        and t1.code = r2.code
+        and t1.macd  &lt; 0
+        and t2.macd &lt;  0
+        and t1.dea  >  0
+        and t1.dif >  0
+        and (t1.code like '00%' or t1.code like '60%')
+        and info.name not like '%ST%'
+        and info.name not like '%退%'
+        and t1.up_boll > r1.price_close
+    </insert>
+
+</mapper>

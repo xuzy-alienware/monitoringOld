@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bluezence.stock.mapper.StockDivideDetailMapper">
+    <resultMap id="detailResult" type="java.util.HashMap">
+        <result column="bkcode" jdbcType="VARCHAR" property="bkcode" />
+        <result column="bkname" jdbcType="VARCHAR" property="bkname" />
+        <result column="code" jdbcType="VARCHAR" property="code" />
+        <result column="name" jdbcType="VARCHAR" property="name" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        bkcode,code,symbol,name,trade,pricechange,changepercent,
+        buy,sell,settlement,`open`,high,low,volume,
+        amount,ticktime,per,pb,mktcap,nmc,turnoverratio
+    </sql>
+
+    <select id="queryAll" resultType="com.bluezence.stock.entity.StockDivideDetail">
+        select <include refid="Base_Column_List" /> from stock_divide_detail
+    </select>
+
+    <select id="queryDetailResult" resultMap="detailResult">
+        select divide.code as bkcode, divide.name as bkname, detail.code, detail.name
+            from stock_divide divide, stock_divide_detail detail
+        where divide.code = detail.bkcode
+          and divide.type = 1
+          and detail.code in (
+              <foreach collection="ups" item="up" separator=",">
+                  #{up.code}
+              </foreach>
+            )
+    </select>
+
+    <select id="query" resultType="com.bluezence.stock.entity.StockDivideDetail">
+        select <include refid="Base_Column_List" /> from stock_divide_detail
+    </select>
+
+    <update id="insertOrUpdateStockDivideDetail">
+        insert into stock_divide_detail
+        (
+            bkcode,code,symbol,name,trade,pricechange,changepercent,
+            buy,sell,settlement,`open`,high,low,volume,
+            amount,ticktime,per,pb,mktcap,nmc,turnoverratio
+        )
+        values(
+              #{bkcode},
+              #{divide.code},
+              #{divide.symbol},
+              #{divide.name},
+              #{divide.trade},
+              #{divide.pricechange},
+              #{divide.changepercent},
+              #{divide.buy},
+              #{divide.sell},
+              #{divide.settlement},
+              #{divide.open},
+              #{divide.high},
+              #{divide.low},
+              #{divide.volume},
+              #{divide.amount},
+              #{divide.ticktime},
+              #{divide.per},
+              #{divide.pb},
+              #{divide.mktcap},
+              #{divide.nmc},
+              #{divide.turnoverratio}
+          )on duplicate key
+        update
+            symbol=#{divide.symbol},
+            name=#{divide.name},
+            trade=#{divide.trade},
+            pricechange=#{divide.pricechange},
+            changepercent=#{divide.changepercent},
+            buy=#{divide.buy},
+            sell=#{divide.sell},
+            settlement=#{divide.settlement},
+            `open`=#{divide.open},
+            high=#{divide.high},
+            low=#{divide.low},
+            volume=#{divide.volume},
+            amount=#{divide.amount},
+            ticktime=#{divide.ticktime},
+            per=#{divide.per},
+            pb=#{divide.pb},
+            mktcap=#{divide.mktcap},
+            nmc=#{divide.nmc},
+            turnoverratio=#{divide.turnoverratio}
+    </update>
+
+    <insert id="batchInsert">
+        insert into stock_divide_detail
+        values <foreach collection="divides" item="divide" separator=",">
+        (
+        #{bkcode},
+        #{divide.code},
+        #{divide.symbol},
+        #{divide.name},
+        #{divide.trade},
+        #{divide.pricechange},
+        #{divide.changepercent},
+        #{divide.buy},
+        #{divide.sell},
+        #{divide.settlement},
+        #{divide.open},
+        #{divide.high},
+        #{divide.low},
+        #{divide.volume},
+        #{divide.amount},
+        #{divide.ticktime},
+        #{divide.per},
+        #{divide.pb},
+        #{divide.mktcap},
+        #{divide.nmc},
+        #{divide.turnoverratio}
+        )
+    </foreach>
+    </insert>
+
+</mapper>

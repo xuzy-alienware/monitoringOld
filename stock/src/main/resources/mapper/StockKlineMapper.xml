@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bluezence.stock.mapper.StockKlineMapper">
+
+    <sql id="Base_Column_List">
+        trade_day, code, price_open, price_close, price_max, price_min, increase_percent, increase_speed,
+        increase_amount, trade_volume, trade_amount, indecrease_percent, turnover_rate, yang_big, yang_middle,
+        yang_small, yin_big, yin_middle, yin_small
+    </sql>
+
+    <insert id="insert">
+        insert into stock_kline
+        (<include refid="Base_Column_List" />)
+        values(
+              #{trade_day},
+              #{code},
+              #{price_open},
+              #{price_close},
+              #{price_max},
+              #{price_min},
+              #{increase_percent},
+              #{increase_amount},
+              #{trade_volume},
+              #{trade_amount},
+              #{indecrease_percent},
+              #{turnover_rate}
+        )
+    </insert>
+
+    <insert id="batchInsert">
+        insert into stock_kline
+        (trade_day, code, price_open, price_close, price_max, price_min, increase_percent, increase_amount,
+        trade_volume, trade_amount, indecrease_percent, turnover_rate)
+        values
+            <foreach collection="klines" item="kline" separator=",">
+            (
+            #{kline.tradeDay},
+            #{kline.code},
+            #{kline.priceOpen},
+            #{kline.priceClose},
+            #{kline.priceMax},
+            #{kline.priceMin},
+            #{kline.increasePercent},
+            #{kline.increaseAmount},
+            #{kline.tradeVolume},
+            #{kline.tradeAmount},
+            #{kline.indecreasePercent},
+            #{kline.turnoverRate}
+            )
+            </foreach>
+    </insert>
+
+    <update id="updateKline">
+        update stock_kline_remind
+        set yang_big=(case when (price_close - price_open)/(price_close - increase_amount) >= 0.06 then '1' else '0' end),
+        yang_middle=(case when (price_close - price_open)/(price_close - increase_amount) >= 0.03 and (price_close -
+        price_open)/(price_close - increase_amount) &lt; 0.06 then '1' else '0' end),
+        yang_small=(case when (price_close - price_open)/(price_close - increase_amount) > 0.00 and (price_close - price_open)/(price_close - increase_amount) &lt; 0.03 then '1' else '0' end),
+        yin_small=(case when (price_close - price_open)/(price_close - increase_amount) > -0.03 and (price_close - price_open)/(price_close - increase_amount) &lt; -0.00 then '1' else '0' end),
+        yin_middle=(case when (price_close - price_open)/(price_close - increase_amount) > -0.06 and (price_close -
+        price_open)/(price_close - increase_amount) &lt;= -0.03 then '1' else '0' end),
+        yin_big=(case when (price_close - price_open)/(price_close - increase_amount) &lt;= -0.06 then '1' else '0' end)
+        where yang_big is null or trade_day=#{trade_day};
+    </update>
+
+    <insert id="batchInsertRemind">
+        insert into stock_kline_remind
+        (trade_day, code, price_open, price_close, price_max, price_min, increase_percent, increase_amount,
+        trade_volume, trade_amount, indecrease_percent, turnover_rate)
+        values
+        <foreach collection="klines" item="kline" separator=",">
+            (
+            #{kline.tradeDay},
+            #{kline.code},
+            #{kline.priceOpen},
+            #{kline.priceClose},
+            #{kline.priceMax},
+            #{kline.priceMin},
+            #{kline.increasePercent},
+            #{kline.increaseAmount},
+            #{kline.tradeVolume},
+            #{kline.tradeAmount},
+            #{kline.indecreasePercent},
+            #{kline.turnoverRate}
+            )
+        </foreach>
+    </insert>
+
+    <select id="selectByCodeAndLimitDays" resultType="com.bluezence.stock.entity.StockKline">
+        select
+            <include refid="Base_Column_List"/>
+        from stock_kline
+        where code = #{code}
+          and trade_day > 20220101
+        order by trade_day desc
+        limit #{days}
+    </select>
+
+    <select id="selectRemindByCodeAndLimitDays" resultType="com.bluezence.stock.entity.StockKline">
+        select
+        <include refid="Base_Column_List"/>
+        from stock_kline_remind
+        where code = #{code}
+        and trade_day &lt; #{today}
+        and trade_day > 20220101
+        order by trade_day desc
+        limit #{days}
+    </select>
+
+    <delete id="deleteNewest">
+        delete from stock_kline_remind where trade_day = #{trade_day}
+    </delete>
+
+    <update id="insertOrUpdateRemind">
+        insert into stock_kline_remind
+        (trade_day, code, price_open, price_close, price_max, price_min, increase_percent, increase_Speed, increase_amount,
+        trade_volume, trade_amount, indecrease_percent, turnover_rate, yang_big, yang_middle, yang_small, yin_small, yin_middle, yin_big)
+        values
+        (
+        #{kline.tradeDay},
+        #{kline.code},
+        #{kline.priceOpen},
+        #{kline.priceClose},
+        #{kline.priceMax},
+        #{kline.priceMin},
+        #{kline.increasePercent},
+        #{kline.increaseSpeed},
+        #{kline.increaseAmount},
+        #{kline.tradeVolume},
+        #{kline.tradeAmount},
+        #{kline.indecreasePercent},
+        #{kline.turnoverRate},
+        #{kline.yangBig},
+        #{kline.yangMiddle},
+        #{kline.yangSmall},
+        #{kline.yinSmall},
+        #{kline.yinMiddle},
+        #{kline.yinBig}
+        )
+        on duplicate key
+        update
+            price_open=#{kline.priceOpen},
+            price_close=#{kline.priceClose},
+            price_max=#{kline.priceMax},
+            price_min=#{kline.priceMin},
+            increase_percent=#{kline.increasePercent},
+            increase_speed=#{kline.increaseSpeed},
+            increase_amount=#{kline.increaseAmount},
+            trade_volume=#{kline.tradeVolume},
+            trade_amount=#{kline.tradeAmount},
+            indecrease_percent=#{kline.indecreasePercent},
+            turnover_rate=#{kline.turnoverRate},
+            yang_big=#{kline.yangBig},
+            yang_middle=#{kline.yangMiddle},
+            yang_small=#{kline.yangSmall},
+            yin_small=#{kline.yinSmall},
+            yin_middle=#{kline.yinMiddle},
+            yin_big=#{kline.yinBig}
+    </update>
+
+    <select id="queryListByCodeDesc" resultType="com.bluezence.stock.entity.StockKline">
+        select <include refid="Base_Column_List" /> from stock_kline_remind
+        where code=#{code}
+        order by trade_day
+    </select>
+</mapper>

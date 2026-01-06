@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bluezence.stock.mapper.StockOpenMapper">
+
+    <sql id="Base_Column_List">
+        trade_day
+    </sql>
+
+    <select id="getOpenDays" resultType="java.lang.Integer">
+        select trade_day from stock_open
+        where trade_day &lt;= #{today}
+        order by trade_day desc
+    </select>
+
+</mapper>

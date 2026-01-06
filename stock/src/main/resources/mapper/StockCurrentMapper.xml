@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bluezence.stock.mapper.StockCurrentMapper">
+
+    <sql id="Base_Column_List">
+        code, trade_day, trade_time, price1, price2, price3, price4, volume, amount, average
+    </sql>
+
+    <update id="insertOrUpdateCurrent">
+        insert ignore into stock_current
+        (code, trade_day, trade_time, price1, price2, price3, price4, volume, amount, average)
+        values
+        (
+        #{current.code},
+        #{current.tradeDay},
+        #{current.tradeTime},
+        #{current.price1},
+        #{current.price2},
+        #{current.price3},
+        #{current.price4},
+        #{current.volume},
+        #{current.amount},
+        #{current.average}
+        )
+        on duplicate key
+        update
+            price1=#{current.price1},
+            price2=#{current.price2},
+            price3=#{current.price3},
+            price4=#{current.price4},
+            volume=#{current.volume},
+            amount=#{current.amount},
+            average=#{current.average}
+    </update>
+</mapper>

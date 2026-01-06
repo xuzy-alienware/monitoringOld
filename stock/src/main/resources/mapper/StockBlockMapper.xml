@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bluezence.stock.mapper.StockBlockMapper">
+
+    <resultMap id="latestStockCollect" type="java.util.HashMap">
+        <result column="code" jdbcType="VARCHAR" property="code" />
+        <result column="market" jdbcType="TINYINT" property="market" />
+        <result column="trade_day" jdbcType="INTEGER" property="trade_day" />
+        <result column="off" jdbcType="BOOLEAN" property="off" />
+    </resultMap>
+    <resultMap id="latestStockRemindCollect" type="java.util.HashMap">
+        <result column="code" jdbcType="VARCHAR" property="code" />
+        <result column="market" jdbcType="TINYINT" property="market" />
+        <result column="trade_day" jdbcType="INTEGER" property="trade_day" />
+        <result column="off" jdbcType="BOOLEAN" property="off" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        code, name, market, off
+    </sql>
+
+    <update id="insertOrUpdateBlock">
+        insert into stock_block
+        (trade_day,f1,price_last,increase_percent,increase_amount,trade_volume,trade_amount,f7,turnover_rate,amount_percent,f11,
+         code,f13,name,price_max,price_min,price_open,price_close,market_value_close,flow_value,f22,f23,f24,f25,f26,f33,
+         main_flow_in,up_count,down_count,f107,f115,f124,up_first_name,up_first_code,up_first_market,up_first_increase_percent,
+         f152,down_first_name,down_first_code,down_first_market,down_first_increase_percent
+        )
+        values(
+            #{tradeDay},
+            #{block.f1},
+            #{block.priceLast},
+            #{block.increasePercent},
+            #{block.increaseAmount},
+            #{block.tradeVolume},
+            #{block.tradeAmount},
+            #{block.f7},
+            #{block.turnoverRate},
+            #{block.amountPercent},
+            #{block.f11},
+            #{block.code},
+            #{block.f13},
+            #{block.name},
+            #{block.priceMax},
+            #{block.priceMin},
+            #{block.priceOpen},
+            #{block.priceClose},
+            #{block.marketValueClose},
+            #{block.flowValue},
+            #{block.f22},
+            #{block.f23},
+            #{block.f24},
+            #{block.f25},
+            #{block.f26},
+            #{block.f33},
+            #{block.mainFlowIn},
+            #{block.upCount},
+            #{block.downCount},
+            #{block.f107},
+            #{block.f115},
+            #{block.f124},
+            #{block.upFirstName},
+            #{block.upFirstCode},
+            #{block.upFirstMarket},
+            #{block.upFirstIncreasePercent},
+            #{block.f152},
+            #{block.downFirstName},
+            #{block.downFirstCode},
+            #{block.downFirstMarket},
+            #{block.downFirstIncreasePercent}
+            )
+            on duplicate key
+        update
+            f1=#{block.f1},
+            price_last=#{block.priceLast},
+            increase_percent=#{block.increasePercent},
+            increase_amount=#{block.increaseAmount},
+            trade_volume=#{block.tradeVolume},
+            trade_amount=#{block.tradeAmount},
+            f7=#{block.f7},
+            turnover_rate=#{block.turnoverRate},
+            amount_percent=#{block.amountPercent},
+            f11=#{block.f11},
+            f13=#{block.f13},
+            name=#{block.name},
+            price_max=#{block.priceMax},
+            price_min=#{block.priceMin},
+            price_open=#{block.priceOpen},
+            price_close=#{block.priceClose},
+            market_value_close=#{block.marketValueClose},
+            flow_value=#{block.flowValue},
+            f22=#{block.f22},
+            f23=#{block.f23},
+            f24=#{block.f24},
+            f25=#{block.f25},
+            f26=#{block.f26},
+            f33=#{block.f33},
+            main_flow_in=#{block.mainFlowIn},
+            up_count=#{block.upCount},
+            down_count=#{block.downCount},
+            f107=#{block.f107},
+            f115=#{block.f115},
+            f124=#{block.f124},
+            up_first_name=#{block.upFirstName},
+            up_first_code=#{block.upFirstCode},
+            up_first_market=#{block.upFirstMarket},
+            up_first_increase_percent=#{block.upFirstIncreasePercent},
+            f152=#{block.f152},
+            down_first_name=#{block.downFirstName},
+            down_first_code=#{block.downFirstCode},
+            down_first_market=#{block.downFirstMarket},
+            down_first_increase_percent=#{block.downFirstIncreasePercent}
+    </update>
+
+</mapper>

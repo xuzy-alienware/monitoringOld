@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bluezence.stock.mapper.StockUpLimitMapper">
+    <sql id="Base_Column_List">
+        code, trade_day, volume
+    </sql>
+
+    <update id="insertOrUpdateUpLimit">
+        insert into stock_up_limit
+        (code, trade_day, volume)
+        values(
+            #{upLimit.code},
+            #{upLimit.tradeDay},
+            #{upLimit.volume}
+        ) on duplicate key
+        update
+            volume=#{upLimit.volume}
+    </update>
+
+    <select id="queryStockUpLimit" resultType="com.bluezence.stock.entity.StockUpLimit">
+        select code, trade_day, volume from stock_up_limit
+        where trade_day=#{tradeDay} and code=#{code}
+    </select>
+
+    <select id="queryStockUpLimits" resultType="com.bluezence.stock.entity.StockUpLimit">
+        select code, trade_day, volume from stock_up_limit
+        where trade_day=#{tradeDay}
+    </select>
+
+    <update id="updateLimitRepair">
+        update stock_up_limit
+        set
+            volume_open=#{upLimit.volumeOpen},
+            volume_percent=#{upLimit.volumePercent},
+            increase_open_percent=#{upLimit.increaseOpenPercent}
+            <if test="upLimit.increaseClosePercent!=null">
+                ,increase_close_percent=#{upLimit.increaseClosePercent}
+            </if>
+        where code=#{upLimit.code} and trade_day=#{upLimit.tradeDay}
+    </update>
+
+</mapper>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <script type="text/javascript" src="/js/jquery.js"></script>
+    <script type="text/javascript" src="/js/index.js"></script>
+</head>
+<body>
+<input type="text" id="days" value="4">个交易日内<input type="button" id="sub" value="提交"/>
+<ul id="container"></ul>
+</body>
+<script>
+    $(document).ready(function(){
+        $("#sub").click(function() {
+            var days = $("#days").val();
+            $("#container").children().remove();
+            $.get({ url: "http://192.168.249.1:9999/remind/choose?days="+days, success: function(result){
+                    //console.log(result);
+                    for(var index in result) {
+                        var item=result[index];
+                        // console.log(item)
+                        var market_en="sh";
+                        if (item.market=="0") {
+                            market_en="sz";
+                        }
+                        var info=item.code+"_"+item.name+"_"+item.trade_day+"_"+item.note;
+                        $("#container").append("<a href='http://quote.eastmoney.com/"+market_en+item.code+".html' target='_blank'>"+info+"</a></br>");
+                    }
+                }});
+        })
+    });
+</script>
+</html>

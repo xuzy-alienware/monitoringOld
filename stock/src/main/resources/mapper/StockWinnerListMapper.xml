@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bluezence.stock.mapper.StockWinnerListMapper">
+    <sql id="Base_Column_List">
+        code, trade_day, isbuy, secucode, operatedept_code, operatedept_name, explanation, change_rate, close_price,
+        accum_amount, accum_volume, buy, sell, net, rise_probability_3day, total_buyer_salestimes_3day, change_type,
+        operatedept_code_old, total_buyrio, total_sellrio, trade_id
+    </sql>
+
+    <update id="insertOrUpdateWinnerList">
+        insert into stock_winner_list
+        (
+            code, trade_day, isbuy, secucode, operatedept_code, operatedept_name, explanation, change_rate, close_price,
+            accum_amount, accum_volume, buy, sell, net, rise_probability_3day, total_buyer_salestimes_3day, change_type,
+            operatedept_code_old, total_buyrio, total_sellrio, trade_id
+        )
+        values(
+            #{code},
+            #{tradeDay},
+            #{isbuy},
+            #{secucode},
+            #{operatedeptCode},
+            #{operatedeptName},
+            #{explanation},
+            #{changeRate},
+            #{closePrice},
+            #{accumAmount},
+            #{accumVolume},
+            #{buy},
+            #{sell},
+            #{net},
+            #{riseProbability3day},
+            #{totalBuyerSalestimes3day},
+            #{changeType},
+            #{operatedeptCodeOld},
+            #{totalBuyrio},
+            #{totalSellrio},
+            #{tradeId}
+            )
+            on duplicate key
+        update
+            trade_id=#{tradeId}
+    </update>
+
+    <select id="queryByCodeAndDays" resultType="com.bluezence.stock.entity.StockWinnerList">
+        select <include refid="Base_Column_List" /> from stock_winner_list
+        where code = #{code}
+          and trade_day &gt;= #{min}
+          and trade_day &lt;= #{max}
+    </select>
+
+</mapper>

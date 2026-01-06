@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bluezence.stock.mapper.StockChooseMapper">
+    <resultMap id="chooseResult" type="java.util.HashMap">
+        <result column="code" jdbcType="VARCHAR" property="code" />
+        <result column="name" jdbcType="VARCHAR" property="name" />
+        <result column="market" jdbcType="TINYINT" property="market" />
+        <result column="trade_day" jdbcType="INTEGER" property="trade_day" />
+        <result column="note" jdbcType="VARCHAR" property="note" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        code, trade_day, name, price_close, increase_percent, line_percent, increase_speed, note
+    </sql>
+
+    <select id="queryStockTechnicalIndexes" resultType="com.bluezence.stock.entity.StockChoose">
+        select <include refid="Base_Column_List" />
+            from stock_choose
+        where 1 = 1
+        <if test="code!= null">
+            and code=#{code}
+        </if>
+        order by trade_day desc
+        limit #{days}
+    </select>
+
+    <update id="insertOrUpdateStockChoose">
+        insert into stock_choose
+        (
+         code, trade_day, name, price_close, increase_percent, line_percent, increase_speed, note
+        )
+        values(
+            #{choose.code},
+            #{choose.tradeDay},
+            #{choose.name},
+            #{choose.priceClose},
+            #{choose.increasePercent},
+            #{choose.linePercent},
+            #{choose.increaseSpeed},
+            #{choose.note}
+            )
+            on duplicate key
+        update
+            name=#{choose.name},
+            price_close=#{choose.priceClose},
+            increase_percent=#{choose.increasePercent},
+            line_percent=#{choose.linePercent},
+            increase_speed=#{choose.increaseSpeed},
+            note=#{choose.note}
+    </update>
+
+    <select id="queryChooseByDays" resultMap="chooseResult">
+    select  info.code, info.name, info.market, ch.trade_day, ch.note
+      from stock_choose ch, stock_info info
+    where ch.code=info.code
+    and trade_day in
+        (select trade_day from
+          (select trade_day
+           from stock_open
+           where trade_day &lt;= date_format(now(), '%Y%m%d')
+           order by trade_day desc limit #{days}) a)
+    order by trade_day desc, note desc
+
+    </select>
+
+</mapper>

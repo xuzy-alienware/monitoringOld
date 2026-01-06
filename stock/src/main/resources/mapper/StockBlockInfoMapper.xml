@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bluezence.stock.mapper.StockBlockInfoMapper">
+
+    <resultMap id="latestStockCollect" type="java.util.HashMap">
+        <result column="code" jdbcType="VARCHAR" property="code" />
+        <result column="market" jdbcType="TINYINT" property="market" />
+        <result column="trade_day" jdbcType="INTEGER" property="trade_day" />
+        <result column="off" jdbcType="BOOLEAN" property="off" />
+    </resultMap>
+    <resultMap id="latestStockRemindCollect" type="java.util.HashMap">
+        <result column="code" jdbcType="VARCHAR" property="code" />
+        <result column="market" jdbcType="TINYINT" property="market" />
+        <result column="trade_day" jdbcType="INTEGER" property="trade_day" />
+        <result column="off" jdbcType="BOOLEAN" property="off" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        code, name
+    </sql>
+
+    <select id="queryAll" resultType="com.bluezence.stock.entity.StockBlock">
+        select <include refid="Base_Column_List" /> from stock_block_info
+    </select>
+
+    <update id="insertOrUpdateBlockInfo">
+        insert into stock_block_info
+        (code, name, type)
+        values(#{block.code}, #{block.name}, #{type})
+        on duplicate key
+        update name=#{block.name}
+    </update>
+
+</mapper>

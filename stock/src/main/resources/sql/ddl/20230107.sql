@@ -1,0 +1,1 @@
+alter table stock_info add column off boolean not null;

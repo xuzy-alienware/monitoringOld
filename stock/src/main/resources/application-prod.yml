@@ -1,0 +1,90 @@
+server:
+  port: 9999
+spring:
+  datasource:
+    name: druidDataSource
+    type: com.alibaba.druid.pool.DruidDataSource
+    druid:
+      driver-class-name: com.mysql.jdbc.Driver
+      url: jdbc:mysql://localhost:3306/stock?useUnicode=true&zeroDateTimeBehavior=convertToNull&autoReconnect=true&characterEncoding=utf-8
+      username: root
+      password: 123456
+      filters: stat,wall,log4j,config
+      max-active: 90
+      initial-size: 1
+      max-wait: 60000
+      min-idle: 1
+      time-between-eviction-runs-millis: 60000
+      min-evictable-idle-time-millis: 300000
+      validation-query: select 'x'
+      test-while-idle: true
+      test-on-borrow: false
+      test-on-return: false
+      pool-prepared-statements: true
+      max-open-prepared-statements: 50
+      max-pool-prepared-statement-per-connection-size: 20
+  redis:
+    password: stock
+    timeout: 10000 #客户端超时时间单位是毫秒 默认是2000
+    maxIdle: 300 #最大空闲数
+    maxTotal: 1000 #控制一个pool可分配多少个jedis实例,用来替换上面的redis.maxActive,如果是jedis 2.4以后用该属性
+    maxWaitMillis: 1000 #最大建立连接等待时间。如果超过此时间将接到异常。设为-1表示无限制。
+    minEvictableIdleTimeMillis: 300000 #连接的最小空闲时间 默认1800000毫秒(30分钟)
+    numTestsPerEvictionRun: 1024 #每次释放连接的最大数目,默认3
+    timeBetweenEvictionRunsMillis: 30000 #逐出扫描的时间间隔(毫秒) 如果为负数,则不运行逐出线程, 默认-1
+    testOnBorrow: true #是否在从池中取出连接前进行检验,如果检验失败,则从池中去除连接并尝试取出另一个
+    testWhileIdle: true #在空闲时检查有效性, 默认false
+    cluster:
+      nodes:
+        - 192.168.249.151:6379
+        - 192.168.249.152:6379
+        - 192.168.249.153:6379
+        - 192.168.249.154:6379
+        - 192.168.249.155:6379
+        - 192.168.249.156:6379
+      max-redirects: 3
+  mail:
+    #    to: xuzhenyu543@163.com,nuptyzy@163.com,136824033@qq.com,chenz168@aliyun.com
+    to: xuzhenyu543@163.com,136824033@qq.com
+    host: smtp.163.com
+    username: xuzhenyu543@163.com
+    password: PQIUXEZWBLHWBUDK
+    port: 25
+    default-encoding: UTF-8
+    properties:
+      mail:
+        smtp:
+          ssl:
+            enable: false
+            required: false
+        debug: false
+mybatis-plus:
+  mapper-locations: classpath*:mapper/*.xml
+mybatis:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+stock:
+  collect:
+    auto_collect:
+      remind: true
+      remind_redis: true
+      info: true
+      business: false #行业
+      business_redis: true #行业
+      concept: false #概念
+      concept_redis: true #概念
+      region: false #区域
+      region_redis: false #区域
+  mail:
+    remind:
+      send: true # 是否发送邮件
+      interval: 180000 # 发送间隔
+      time_quantum: 9:25-11:33,13:00-15:03 # 发送邮件时间段
+  transfer:
+    hosts: 192.168.249.128,192.168.249.129,192.168.249.130,192.168.249.131,192.168.249.132
+    port: 22
+    username: kafka
+    password: kafka
+    remotePath: /home/kafka/stock/
+    localPath: D:/workspace/study/stock/tmp
+

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bluezence.stock.mapper.StockIndexKlineMapper">
+    <sql id="Base_Column_List">
+        code,trade_day,index_open,index_close,index_max,index_min,trade_volume,trade_amount,indecrease_percent,
+        increase_percent,increase_amount,turnover_rate
+    </sql>
+
+    <select id="batchInsert">
+        insert ignore into stock_index_kline
+        values
+        <foreach collection="list" item="item" separator=",">
+        (
+        #{item.code},
+        #{item.tradeDay},
+        #{item.indexOpen},
+        #{item.indexClose},
+        #{item.indexMax},
+        #{item.indexMin},
+        #{item.tradeVolume},
+        #{item.tradeAmount},
+        #{item.indecreasePercent},
+        #{item.increasePercent},
+        #{item.increaseAmount},
+        #{item.turnoverRate}
+        )
+        </foreach>
+    </select>
+
+    <select id="queryListByCodeDesc" resultType="com.bluezence.stock.entity.StockIndexKline">
+        select <include refid="Base_Column_List" /> from stock_index_kline
+        where code = #{code}
+        order by trade_day
+    </select>
+
+    <update id="insertOrUpdateIndex">
+        insert into stock_index_kline
+        (code,trade_day,index_open,index_close,index_max,index_min,trade_volume,trade_amount,indecrease_percent,
+        increase_percent,increase_amount,turnover_rate)
+        values
+        (
+        #{kline.code},
+        #{kline.tradeDay},
+        #{kline.indexOpen},
+        #{kline.indexClose},
+        #{kline.indexMax},
+        #{kline.indexMin},
+        #{kline.tradeVolume},
+        #{kline.tradeAmount},
+        #{kline.indecreasePercent},
+        #{kline.increasePercent},
+        #{kline.increaseAmount},
+        #{kline.turnoverRate}
+        )
+        on duplicate key
+        update
+            index_open=#{kline.indexOpen},
+            index_close=#{kline.indexClose},
+            index_max=#{kline.indexMax},
+            index_min=#{kline.indexMin},
+            trade_volume=#{kline.tradeVolume},
+            trade_amount=#{kline.tradeAmount},
+            indecrease_percent=#{kline.indecreasePercent},
+            increase_percent=#{kline.increasePercent},
+            increase_amount=#{kline.increaseAmount},
+            turnover_rate=#{kline.turnoverRate}
+    </update>
+
+    <select id="queryByKey" resultType="com.bluezence.stock.entity.StockIndexKline">
+        select <include refid="Base_Column_List" /> from stock_index_kline
+        where code = #{code} and trade_day = #{tradeDay}
+    </select>
+
+</mapper>

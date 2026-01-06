@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bluezence.stock.mapper.StockDivideMapper">
+    <resultMap id="chooseResult" type="java.util.HashMap">
+        <result column="code" jdbcType="VARCHAR" property="code" />
+        <result column="name" jdbcType="VARCHAR" property="name" />
+        <result column="market" jdbcType="TINYINT" property="market" />
+        <result column="trade_day" jdbcType="INTEGER" property="trade_day" />
+        <result column="note" jdbcType="VARCHAR" property="note" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        code, name, counts, other
+    </sql>
+
+    <select id="queryAll" resultType="com.bluezence.stock.entity.StockDivide">
+        select <include refid="Base_Column_List" /> from stock_divide
+    </select>
+
+    <update id="updateStockDivideCounts">
+        update stock_divide set counts=#{counts} where code=#{code}
+    </update>
+
+    <update id="insertOrUpdateStockDivide">
+        insert into stock_divide
+        (
+            code, name, other
+        )
+        values(
+            #{divide.code},
+            #{divide.name},
+            #{divide.other}
+        )on duplicate key
+        update
+            name=#{divide.name},
+            other=#{divide.other}
+    </update>
+
+</mapper>

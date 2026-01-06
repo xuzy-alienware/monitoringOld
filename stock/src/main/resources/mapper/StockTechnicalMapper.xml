@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bluezence.stock.mapper.StockTechnicalMapper">
+    <sql id="Base_Column_List">
+        code, trade_day, average5, average10, average20, average60, up_boll, low_boll, dif, dea, macd
+    </sql>
+
+    <select id="selectRemindByCodeAndLimitDays" resultType="com.bluezence.stock.entity.StockTechnical">
+        select
+        <include refid="Base_Column_List"/>
+        from stock_technical
+        where code = #{code}
+        and trade_day &lt;= #{today}
+        and trade_day > 20220101
+        order by trade_day desc
+        limit #{days}
+    </select>
+
+    <select id="queryStockTechnicalIndexes" resultType="com.bluezence.stock.entity.StockTechnical">
+        select <include refid="Base_Column_List" />
+            from stock_technical
+        where 1 = 1
+        <if test="code!= null">
+            and code=#{code}
+        </if>
+        order by trade_day desc
+        limit #{days}
+    </select>
+
+    <update id="insertOrUpdateTechnicalIndex">
+        insert into stock_technical
+        (
+         code, trade_day, average5, average10, average20, average60, up_boll, low_boll, dif, dea, macd
+        )
+        values(
+            #{technical.code},
+            #{technical.tradeDay},
+            #{technical.average5},
+            #{technical.average10},
+            #{technical.average20},
+            #{technical.average60},
+            #{technical.upBoll},
+            #{technical.lowBoll},
+            #{technical.dif},
+            #{technical.dea},
+            #{technical.macd}
+            )
+            on duplicate key
+        update
+            average5=#{technical.average5},
+            average10=#{technical.average10},
+            average20=#{technical.average20},
+            average60=#{technical.average60},
+            up_boll=#{technical.upBoll},
+            low_boll=#{technical.lowBoll},
+            dif=#{technical.dif},
+            dea=#{technical.dea},
+            macd=#{technical.macd}
+    </update>
+
+    <select id="queryListByCodeWithOrder" resultType="com.bluezence.stock.entity.StockTechnical">
+        select <include refid="Base_Column_List" /> from stock_technical
+        where code=#{code}
+        order by trade_day
+    </select>
+
+    <select id="queryListByCodeWithOrderDesc" resultType="com.bluezence.stock.entity.StockTechnical">
+        select <include refid="Base_Column_List" /> from stock_technical
+        where code=#{code}
+        order by trade_day desc
+    </select>
+
+    <select id="queryByCodeAndDay" resultType="com.bluezence.stock.entity.StockTechnical">
+        select <include refid="Base_Column_List" /> from stock_technical
+        where code=#{code}
+          and trade_day = #{tradeDay}
+    </select>
+
+</mapper>
